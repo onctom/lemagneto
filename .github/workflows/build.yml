@@ -1,0 +1,82 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            generator: Ninja
+            config_flags: -DCMAKE_BUILD_TYPE=Release
+          - name: macOS
+            os: macos-latest
+            generator: Ninja
+            config_flags: -DCMAKE_BUILD_TYPE=Release
+          - name: Windows
+            os: windows-latest
+            generator: "Visual Studio 17 2022"
+            config_flags: -A x64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ninja-build libasound2-dev libjack-jackd2-dev \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libxss-dev \
+            libgtk-3-dev xvfb
+
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -S . -B build -G "${{ matrix.generator }}" ${{ matrix.config_flags }} \
+            -DLEMAGNETO_BUILD_TESTS=ON \
+            -DLEMAGNETO_BUILD_PREVIEW=ON \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release -j 2
+
+      - name: Run engine tests
+        shell: bash
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Render off-screen preview (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          xvfb-run -a ./build/LeMagnetoPreview_artefacts/Release/LeMagnetoPreview \
+            --no-plugins --out build/preview.png --scale 1
+          test -s build/preview.png
+
+      - name: Upload app artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LeMagneto-${{ matrix.name }}
+          path: build/LeMagneto_artefacts/Release/
+          if-no-files-found: error

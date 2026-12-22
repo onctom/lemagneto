@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "JUCE_DIR": "$env{JUCE_DIR}",
+        "LEMAGNETO_BUILD_TESTS": "OFF",
+        "LEMAGNETO_BUILD_PREVIEW": "OFF"
+      }
+    },
+    {
+      "name": "dev",
+      "displayName": "Developer (Debug + preview + tests)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "LEMAGNETO_BUILD_TESTS": "ON",
+        "LEMAGNETO_BUILD_PREVIEW": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release (optimised app)",
+      "inherits": "base"
+    },
+    {
+      "name": "xcode",
+      "displayName": "macOS Xcode project",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/build/xcode",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "JUCE_DIR": "",
+        "LEMAGNETO_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "vs2022",
+      "displayName": "Windows Visual Studio 2022",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/vs2022",
+      "cacheVariables": {
+        "JUCE_DIR": "",
+        "LEMAGNETO_BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "xcode", "configurePreset": "xcode", "configuration": "Release" },
+    { "name": "vs2022", "configurePreset": "vs2022", "configuration": "Release" }
+  ]
+}

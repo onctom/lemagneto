@@ -1,0 +1,33 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+install/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.xcodeproj/
+*.xcworkspace/
+*.user
+*.suo
+*.sln
+*.vcxproj*
+CMakeUserPresets.json
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local sessions, renders and exports
+*.lmag
+*.lmag.bak
+*.wav
+*.aiff
+*.aif
+LeMagneto Projects/
+
+# Logs
+*.log
